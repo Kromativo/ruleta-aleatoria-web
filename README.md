@@ -20,7 +20,7 @@ Ruleta visual para elegir un resultado al azar entre una lista de valores — 10
 
 ## Demo
 
-[Live en ruleta-aleatoria-web.vercel.app](https://ruleta-aleatoria-web.vercel.app) (pendiente de primer deploy)
+[Live en ruleta-aleatoria-web.vercel.app](https://ruleta-aleatoria-web.vercel.app)
 
 ## Cómo usarlo
 
