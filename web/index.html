@@ -104,22 +104,24 @@
 
     .top-controls {
         position: fixed;
-        top: 20px;
+        top: max(20px, env(safe-area-inset-top));
         right: 20px;
         display: flex;
         align-items: center;
         gap: 8px;
         z-index: 10;
+        transform: translateZ(0);
     }
 
     .top-controls-left {
         position: fixed;
-        top: 20px;
+        top: max(20px, env(safe-area-inset-top));
         left: 20px;
         display: flex;
         align-items: center;
         gap: 8px;
         z-index: 10;
+        transform: translateZ(0);
     }
 
     .palette-switch {
@@ -518,6 +520,15 @@
     @media (max-width: 780px) {
         .app { grid-template-columns: 1fr; gap: 36px; }
         .wheel-panel { order: -1; }
+    }
+
+    /* En pantallas ≥781px el layout se queda en 2 columnas y el título/subtítulo
+       arranca justo arriba a la izquierda, donde viven los botones fijos de
+       paleta y tema — se necesita más aire arriba para que no se toquen
+       (visible sobre todo en tablets, donde el ancho ya activa 2 columnas
+       pero el viewport es más angosto que un desktop). */
+    @media (min-width: 781px) {
+        body { padding-top: 104px; }
     }
 
     /* ---------- Firma / footer del sitio ---------- */
