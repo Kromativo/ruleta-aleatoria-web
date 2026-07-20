@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruleta Aleatoria — Kromativo</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --accent: #FA147A;
+        --accent-light: #ff4f9a;
+        --accent-text: #FFFFFF;
+        --font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+        /* Dark (default) */
+        --bg-primary: #0C0006;
+        --bg-elevated: #17090f;
+        --bg-elevated-2: #200e15;
+        --text-primary: #FFFFFF;
+        --text-secondary: rgba(255,255,255,0.65);
+        --text-tertiary: rgba(255,255,255,0.4);
+        --border: rgba(255,255,255,0.1);
+        --border-hover: rgba(250,20,122,0.5);
+    }
+
+    :root[data-theme="light"] {
+        --bg-primary: #fdf6ff;
+        --bg-elevated: #FFFFFF;
+        --bg-elevated-2: #F5F5F5;
+        --text-primary: #0C0006;
+        --text-secondary: rgba(12,0,6,0.65);
+        --text-tertiary: rgba(12,0,6,0.4);
+        --border: rgba(12,0,6,0.1);
+        --border-hover: rgba(250,20,122,0.4);
+    }
+
+    /* Paleta alterna (solo de este proyecto) — cuando está activa, redefine
+       las mismas variables de tema para que TODA la página adopte sus colores,
+       no solo la ruleta. Los textos siguen el mismo patrón de la referencia:
+       navy sobre fondos claros, lima sobre fondos oscuros/saturados. */
+    :root[data-palette="vibrant"] {
+        --accent: #006EE9;
+        --accent-light: #3f9bff;
+        --accent-text: #FFFFFF;
+        --bg-primary: #eafcd9;
+        --bg-elevated: #FFFFFF;
+        --bg-elevated-2: #D0FFA4;
+        --text-primary: #000181;
+        --text-secondary: rgba(0,1,129,0.68);
+        --text-tertiary: rgba(0,1,129,0.42);
+        --border: rgba(0,1,129,0.15);
+        --border-hover: rgba(0,110,233,0.4);
+    }
+
+    :root[data-palette="vibrant"][data-theme="dark"] {
+        --accent: #E8A0FF;
+        --accent-light: #f0c2ff;
+        --accent-text: #000181;
+        /* Fondo = Night Skies (el más oscuro de la paleta) oscurecido aún más
+           hacia negro, para que el bg se sienta realmente "dark", no un azul medio.
+           Las superficies elevadas se acercan progresivamente al tono real del color. */
+        --bg-primary: color-mix(in srgb, #000181 55%, black);
+        --bg-elevated: color-mix(in srgb, #000181 80%, black);
+        --bg-elevated-2: #000181;
+        --text-primary: #D0FFA4;
+        --text-secondary: rgba(208,255,164,0.7);
+        --text-tertiary: rgba(208,255,164,0.45);
+        --border: rgba(208,255,164,0.18);
+        --border-hover: rgba(232,160,255,0.5);
+    }
+
+    @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+            --bg-primary: #fdf6ff;
+            --bg-elevated: #FFFFFF;
+            --bg-elevated-2: #F5F5F5;
+            --text-primary: #0C0006;
+            --text-secondary: rgba(12,0,6,0.65);
+            --text-tertiary: rgba(12,0,6,0.4);
+            --border: rgba(12,0,6,0.1);
+            --border-hover: rgba(250,20,122,0.4);
+        }
+    }
+
+    html, body {
+        height: 100%;
+    }
+
+    body {
+        font-family: var(--font-family);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        -webkit-font-smoothing: antialiased;
+        transition: background 0.2s, color 0.2s;
+        padding: 40px 20px 0;
+    }
+
+    .top-controls {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 10;
+    }
+
+    .top-controls-left {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 10;
+    }
+
+    .palette-switch {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+    }
+
+    .palette-switch button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background: transparent;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.2s, transform 0.15s;
+    }
+
+    .palette-switch button .swatch {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255,255,255,0.5);
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+    }
+
+    .palette-switch button:hover { transform: scale(1.08); }
+
+    .palette-switch button.active {
+        background: var(--bg-elevated-2);
+    }
+
+    .theme-switch {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+    }
+
+    .theme-switch button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background: transparent;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        color: var(--text-tertiary);
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .theme-switch button svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+        fill: none;
+    }
+
+    .theme-switch button:hover {
+        color: var(--text-secondary);
+    }
+
+    .theme-switch button.active {
+        background: var(--bg-elevated-2);
+        color: var(--text-primary);
+    }
+
+    @media (max-width: 480px) {
+        .top-controls,
+        .top-controls-left {
+            position: absolute;
+        }
+    }
+
+    .app {
+        width: 100%;
+        max-width: 1040px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+        align-items: center;
+        flex: 1;
+    }
+
+    /* ---------- Panel izquierdo: input ---------- */
+    .panel h1 {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+
+    .panel h1 span { color: var(--accent); }
+
+    .panel .sub {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 28px;
+        line-height: 1.5;
+    }
+
+    label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 180px;
+        resize: vertical;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--bg-elevated-2);
+    }
+
+    .hint {
+        font-size: 12px;
+        color: var(--text-tertiary);
+        margin-top: 8px;
+    }
+
+    button#spin {
+        margin-top: 20px;
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 12px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, background 0.2s ease, color 0.2s ease;
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    button#spin:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 42%, transparent); }
+    button#spin:active:not(:disabled) { transform: translateY(0); }
+    button#spin:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+    .result-box {
+        margin-top: 24px;
+        width: 100%;
+        max-width: 340px;
+        min-height: 64px;
+        padding: 16px 20px;
+        border-radius: 12px;
+        background: var(--bg-elevated);
+        border-left: 4px solid var(--accent);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .result-box.show { display: flex; }
+
+    .result-box > div { width: 100%; }
+
+    .result-box .label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+    }
+
+    .result-box .value {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-primary);
+        word-break: break-word;
+    }
+
+    /* ---------- Historial de giros ---------- */
+    .history {
+        margin-top: 28px;
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+    }
+
+    .history-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .history-header .label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+    }
+
+    .history-header .count {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .history-header button {
+        border: none;
+        background: none;
+        color: var(--accent);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .history-header button:hover { text-decoration: underline; }
+
+    .tally {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+
+    .tally-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .tally-row .tally-label {
+        min-width: 90px;
+        max-width: 140px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .tally-row .tally-bar-wrap {
+        flex: 1;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--bg-elevated-2);
+        overflow: hidden;
+    }
+
+    .tally-row .tally-bar {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .tally-row .tally-num {
+        min-width: 20px;
+        text-align: right;
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .log {
+        max-height: 140px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 4px;
+    }
+
+    .log-empty {
+        font-size: 12px;
+        color: var(--text-tertiary);
+    }
+
+    .log-item {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-family: 'Courier New', monospace;
+        display: flex;
+        gap: 8px;
+    }
+
+    .log-item .log-index {
+        color: var(--text-tertiary);
+        min-width: 26px;
+    }
+
+    .log-item .log-value {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    /* ---------- Panel derecho: ruleta ---------- */
+    .wheel-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .wheel-wrap {
+        position: relative;
+        width: 340px;
+        height: 340px;
+    }
+
+    .pointer {
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 16px solid transparent;
+        border-right: 16px solid transparent;
+        border-top: 26px solid #9AA0A6;
+        z-index: 5;
+        filter: drop-shadow(0 0 0 1.5px #FFFFFF) drop-shadow(0 2px 3px rgba(0,0,0,0.35));
+    }
+
+    #wheel {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: block;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+        transition: transform 4.5s cubic-bezier(0.12, 0.72, 0.14, 1);
+    }
+
+    .hub {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--bg-elevated);
+        border: 3px solid var(--text-primary);
+        z-index: 4;
+    }
+
+    .empty-state {
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        border: 2px dashed var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 40px;
+        font-size: 13px;
+        color: var(--text-tertiary);
+    }
+
+    .app-footer-note {
+        grid-column: 1 / -1;
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-tertiary);
+        margin-top: 12px;
+    }
+
+    @media (max-width: 780px) {
+        .app { grid-template-columns: 1fr; gap: 36px; }
+        .wheel-panel { order: -1; }
+    }
+
+    /* ---------- Firma / footer del sitio ---------- */
+    .site-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 28px 24px;
+        text-align: center;
+    }
+
+    .site-footer-links {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .site-footer-links a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        color: var(--text-tertiary);
+        transition: color 0.2s;
+    }
+
+    .site-footer-links a:hover {
+        color: var(--text-primary);
+    }
+
+    .site-footer-links svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+    }
+
+    .site-footer-note {
+        font-size: 0.78em;
+        color: var(--text-tertiary);
+        line-height: 1.6;
+        max-width: 480px;
+    }
+
+    .site-footer-note a {
+        color: var(--text-tertiary);
+        text-decoration: underline;
+    }
+
+    .site-footer-note a:hover {
+        color: var(--text-secondary);
+    }
+</style>
+</head>
+<body>
+
+<div class="top-controls-left">
+    <div class="palette-switch" role="group" aria-label="Selector de paleta de colores">
+        <button id="palette-kromativo" type="button" aria-label="Paleta Kromativo">
+            <span class="swatch" style="background: conic-gradient(#FA147A 0deg 180deg, #0C0006 180deg 360deg);"></span>
+        </button>
+        <button id="palette-vibrant" type="button" aria-label="Paleta alterna">
+            <span class="swatch" style="background: conic-gradient(#D0FFA4 0deg 72deg, #000181 72deg 144deg, #E8A0FF 144deg 216deg, #006EE9 216deg 288deg, #83E7FF 288deg 360deg);"></span>
+        </button>
+    </div>
+</div>
+
+<div class="top-controls">
+    <div class="theme-switch" role="group" aria-label="Selector de tema">
+        <button id="theme-light" type="button" aria-label="Modo claro">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button id="theme-dark" type="button" aria-label="Modo oscuro">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+    </div>
+</div>
+
+<div class="app">
+    <div class="panel">
+        <h1>Ruleta <span>Aleatoria</span></h1>
+        <p class="sub">Escribe una lista de valores y gira la ruleta. Cada giro es una elección independiente y con la misma probabilidad para todos. El mismo valor puede repetirse entre giros, eso es correcto.</p>
+
+        <label for="valores">Lista de valores</label>
+        <textarea id="valores" placeholder="Escribe aquí tus valores, uno por línea (las líneas vacías se ignoran).&#10;Ejemplo:&#10;10000&#10;20000&#10;5000"></textarea>
+
+        <button id="spin">Girar la ruleta</button>
+
+        <div class="history">
+            <div class="history-header">
+                <span class="label">Historial de esta sesión</span>
+                <span class="count" id="historyCount">0 giros</span>
+                <button id="clearHistory" type="button">Limpiar</button>
+            </div>
+            <div class="tally" id="tally"></div>
+            <div class="log" id="log">
+                <div class="log-empty">Aún no hay giros — se reinicia si recargas la página o vuelves a abrir el archivo.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="wheel-panel">
+        <div class="wheel-wrap" id="wheelWrap">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="340" height="340"></canvas>
+            <div class="hub"></div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div>
+                <div class="label">Resultado</div>
+                <div class="value" id="resultValue"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer class="site-footer">
+    <div class="site-footer-links">
+        <a href="https://github.com/Kromativo" target="_blank" rel="noopener" aria-label="Kromativo en GitHub">
+            <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+        </a>
+        <a href="mailto:kromativo@gmail.com" aria-label="Escribir a Kromativo">
+            <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        </a>
+    </div>
+    <p class="site-footer-note">
+        Creado por Kromativo · Proyecto construido con asistencia de inteligencia artificial.<br>
+        © 2026 Kromativo · <a href="https://github.com/Kromativo/imagen-to-base64-web/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a>
+    </p>
+</footer>
+
+<script>
+const ACCENT = '#FA147A';
+
+// Paletas de segmentos de la ruleta — independientes del tema claro/oscuro,
+// el usuario elige cuál usar desde el selector de arriba a la izquierda.
+const PALETTES = {
+    kromativo: {
+        fills: ['#FA147A', '#0C0006', 'rgba(250,20,122,0.55)', 'rgba(12,0,6,0.75)'],
+        textColors: ['#FFFFFF', '#FFFFFF', '#0C0006', '#FFFFFF']
+    },
+    vibrant: {
+        fills: ['#D0FFA4', '#000181', '#E8A0FF', '#006EE9', '#83E7FF'],
+        textColors: ['#0C0006', '#FFFFFF', '#0C0006', '#FFFFFF', '#0C0006']
+    }
+};
+
+let currentPalette = PALETTES.kromativo;
+
+const textarea = document.getElementById('valores');
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const spinBtn = document.getElementById('spin');
+const resultBox = document.getElementById('resultBox');
+const resultValue = document.getElementById('resultValue');
+
+let currentRotation = 0;
+let spinning = false;
+
+// Historial en memoria: vive mientras esta pestaña/archivo esté abierto.
+// Se reinicia solo al recargar o volver a abrir el HTML — no se guarda en disco.
+let spinHistory = [];
+
+const historyCountEl = document.getElementById('historyCount');
+const tallyEl = document.getElementById('tally');
+const logEl = document.getElementById('log');
+const clearHistoryBtn = document.getElementById('clearHistory');
+
+function recordResult(valor) {
+    spinHistory.push(valor);
+    renderHistory();
+}
+
+function renderHistory() {
+    const total = spinHistory.length;
+    historyCountEl.textContent = total === 1 ? '1 giro' : `${total} giros`;
+
+    // Conteo por valor, en orden de primera aparición
+    const counts = new Map();
+    spinHistory.forEach(v => counts.set(v, (counts.get(v) || 0) + 1));
+    const maxCount = Math.max(1, ...counts.values());
+
+    tallyEl.innerHTML = '';
+    counts.forEach((count, valor) => {
+        const row = document.createElement('div');
+        row.className = 'tally-row';
+        row.innerHTML = `
+            <span class="tally-label" title="${valor}">${valor}</span>
+            <span class="tally-bar-wrap"><span class="tally-bar" style="width:${(count / maxCount) * 100}%"></span></span>
+            <span class="tally-num">${count}</span>
+        `;
+        tallyEl.appendChild(row);
+    });
+
+    if (total === 0) {
+        logEl.innerHTML = '<div class="log-empty">Aún no hay giros — se reinicia si recargas la página o vuelves a abrir el archivo.</div>';
+    } else {
+        logEl.innerHTML = spinHistory
+            .map((v, i) => `<div class="log-item"><span class="log-index">#${i + 1}</span><span class="log-value">${v}</span></div>`)
+            .join('');
+    }
+}
+
+clearHistoryBtn.addEventListener('click', () => {
+    spinHistory = [];
+    renderHistory();
+});
+
+function getValores() {
+    return textarea.value
+        .split('\n')
+        .map(v => v.trim())
+        .filter(v => v.length > 0);
+}
+
+function drawWheel(valores) {
+    const size = canvas.width;
+    const center = size / 2;
+    const radius = center - 4;
+    const n = valores.length;
+    const anglePer = (2 * Math.PI) / n;
+
+    ctx.clearRect(0, 0, size, size);
+
+    valores.forEach((valor, i) => {
+        const start = i * anglePer - Math.PI / 2;
+        const end = start + anglePer;
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = currentPalette.fills[i % currentPalette.fills.length];
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Texto del segmento
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(start + anglePer / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = currentPalette.textColors[i % currentPalette.textColors.length];
+        ctx.font = `600 ${n > 12 ? 11 : 14}px 'Work Sans', sans-serif`;
+        const label = valor.length > 14 ? valor.slice(0, 13) + '…' : valor;
+        ctx.fillText(label, radius - 14, 0);
+        ctx.restore();
+    });
+}
+
+function renderWheelOrEmpty() {
+    const valores = getValores();
+    const wheelWrap = document.getElementById('wheelWrap');
+    const existingEmpty = document.querySelector('.empty-state');
+
+    if (valores.length < 2) {
+        wheelWrap.style.display = 'none';
+        if (!existingEmpty) {
+            const div = document.createElement('div');
+            div.className = 'empty-state';
+            div.textContent = 'Agrega al menos 2 valores para ver la ruleta.';
+            wheelWrap.parentNode.insertBefore(div, wheelWrap);
+        }
+        spinBtn.disabled = true;
+    } else {
+        wheelWrap.style.display = '';
+        if (existingEmpty) existingEmpty.remove();
+        spinBtn.disabled = false;
+        drawWheel(valores);
+    }
+}
+
+// Elección uniforme independiente — equivalente a random.choice() de la skill "Aleatorio"
+function elegirIndiceAleatorio(n) {
+    return Math.floor(Math.random() * n);
+}
+
+function spin() {
+    if (spinning) return;
+    const valores = getValores();
+    if (valores.length < 2) return;
+
+    spinning = true;
+    spinBtn.disabled = true;
+    resultBox.classList.remove('show');
+
+    const n = valores.length;
+    const anglePer = 360 / n;
+
+    // El resultado ya está decidido ANTES de animar — la rueda solo dramatiza
+    // visualmente una elección que ya ocurrió, no la determina.
+    const winnerIndex = elegirIndiceAleatorio(n);
+
+    // Ángulo del centro del segmento ganador, medido desde arriba (donde apunta el puntero)
+    const winnerCenterAngle = winnerIndex * anglePer + anglePer / 2;
+
+    // Vueltas extra para que se sienta como un giro real (5-8 vueltas completas)
+    const extraSpins = 5 + Math.floor(Math.random() * 4);
+
+    // Rotamos la rueda para que el segmento ganador quede bajo el puntero (arriba).
+    // Se resta el ángulo del ganador porque rotamos la RUEDA, no el puntero.
+    const targetRotation = currentRotation + extraSpins * 360 + (360 - winnerCenterAngle);
+
+    canvas.style.transform = `rotate(${targetRotation}deg)`;
+    currentRotation = targetRotation % 360;
+
+    setTimeout(() => {
+        spinning = false;
+        spinBtn.disabled = false;
+        resultValue.textContent = valores[winnerIndex];
+        resultBox.classList.add('show');
+        recordResult(valores[winnerIndex]);
+    }, 4600);
+}
+
+textarea.addEventListener('input', renderWheelOrEmpty);
+spinBtn.addEventListener('click', spin);
+
+renderWheelOrEmpty();
+
+// Theme switch — misma lógica que imagen-to-base64-web (persistencia en localStorage
+// + respeto de la preferencia del sistema si el usuario no ha elegido manualmente)
+const themeLightBtn = document.getElementById('theme-light');
+const themeDarkBtn = document.getElementById('theme-dark');
+
+function getActiveTheme() {
+    const saved = localStorage.getItem('theme');
+    if (saved) return saved;
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    themeLightBtn.classList.toggle('active', theme === 'light');
+    themeDarkBtn.classList.toggle('active', theme === 'dark');
+}
+
+themeLightBtn.addEventListener('click', () => setTheme('light'));
+themeDarkBtn.addEventListener('click', () => setTheme('dark'));
+
+setTheme(getActiveTheme());
+
+// Selector de paleta de colores de la ruleta — Kromativo (rose/licorice) o la paleta alterna.
+// Solo cambia los colores de los segmentos; no afecta el tema claro/oscuro de la página.
+const paletteKromativoBtn = document.getElementById('palette-kromativo');
+const paletteVibrantBtn = document.getElementById('palette-vibrant');
+
+function setPalette(name) {
+    currentPalette = PALETTES[name];
+    // "vibrant" además interviene toda la página (fondo, botón, textos, bordes),
+    // no solo los segmentos de la ruleta — "kromativo" restaura el look original.
+    if (name === 'vibrant') {
+        document.documentElement.setAttribute('data-palette', 'vibrant');
+    } else {
+        document.documentElement.removeAttribute('data-palette');
+    }
+    paletteKromativoBtn.classList.toggle('active', name === 'kromativo');
+    paletteVibrantBtn.classList.toggle('active', name === 'vibrant');
+    renderWheelOrEmpty();
+}
+
+paletteKromativoBtn.addEventListener('click', () => setPalette('kromativo'));
+paletteVibrantBtn.addEventListener('click', () => setPalette('vibrant'));
+
+setPalette('kromativo');
+</script>
+
+</body>
+</html>
