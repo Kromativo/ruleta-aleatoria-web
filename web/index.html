@@ -835,8 +835,12 @@ function spin() {
     const extraSpins = 5 + Math.floor(Math.random() * 4);
 
     // Rotamos la rueda para que el segmento ganador quede bajo el puntero (arriba).
-    // Se resta el ángulo del ganador porque rotamos la RUEDA, no el puntero.
-    const targetRotation = currentRotation + extraSpins * 360 + (360 - winnerCenterAngle);
+    // OJO: currentRotation ya es una rotación acumulada de giros anteriores, así que
+    // el ángulo del ganador hay que sumarlo A esa rotación antes de calcular cuánto
+    // falta para llegar a 0 (arriba) — si no, cada giro nuevo hereda el error del
+    // giro anterior y la rueda va quedando cada vez más desalineada con el resultado real.
+    const neededOffset = (360 - ((winnerCenterAngle + currentRotation) % 360)) % 360;
+    const targetRotation = currentRotation + extraSpins * 360 + neededOffset;
 
     canvas.style.transform = `rotate(${targetRotation}deg)`;
     currentRotation = targetRotation % 360;
