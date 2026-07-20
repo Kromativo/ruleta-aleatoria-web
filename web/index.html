@@ -517,6 +517,82 @@
         margin-top: 12px;
     }
 
+    /* ---------- Pantalla completa al girar ---------- */
+    .fullscreen-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 32px;
+        background: var(--bg-primary);
+        padding: 40px 20px;
+    }
+
+    .fullscreen-overlay.show {
+        display: flex;
+    }
+
+    .fullscreen-close {
+        position: absolute;
+        top: max(20px, env(safe-area-inset-top));
+        right: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        cursor: pointer;
+        color: var(--text-secondary);
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .fullscreen-close:hover {
+        color: var(--text-primary);
+        background: var(--bg-elevated-2);
+    }
+
+    .fullscreen-close svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+    }
+
+    /* El propio .wheel-panel se reutiliza dentro del overlay (se mueve por JS,
+       no se duplica), así que solo hace falta agrandar la rueda y el resultado
+       cuando el overlay está activo. */
+    .fullscreen-overlay .wheel-wrap {
+        width: min(70vmin, 620px);
+        height: min(70vmin, 620px);
+    }
+
+    .fullscreen-overlay .pointer {
+        top: -10px;
+        border-left-width: 24px;
+        border-right-width: 24px;
+        border-top-width: 40px;
+    }
+
+    .fullscreen-overlay .hub {
+        width: 72px;
+        height: 72px;
+        border-width: 4px;
+    }
+
+    .fullscreen-overlay .result-box {
+        max-width: 420px;
+    }
+
+    .fullscreen-overlay .result-box .value {
+        font-size: 30px;
+    }
+
     @media (max-width: 780px) {
         .app { grid-template-columns: 1fr; gap: 36px; }
         .wheel-panel { order: -1; }
@@ -632,7 +708,7 @@
         </div>
     </div>
 
-    <div class="wheel-panel">
+    <div class="wheel-panel" id="wheelPanel">
         <div class="wheel-wrap" id="wheelWrap">
             <div class="pointer"></div>
             <canvas id="wheel" width="340" height="340"></canvas>
@@ -647,6 +723,12 @@
         </div>
     </div>
 
+</div>
+
+<div class="fullscreen-overlay" id="fullscreenOverlay">
+    <button class="fullscreen-close" id="fullscreenClose" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
 </div>
 
 <footer class="site-footer">
@@ -812,10 +894,45 @@ function elegirIndiceAleatorio(n) {
     return Math.floor(Math.random() * n);
 }
 
+// Pantalla completa al girar: el mismo .wheel-panel (rueda + caja de resultado)
+// se reubica dentro del overlay en vez de duplicarse, así toda la lógica de
+// dibujo/animación/resultado sigue funcionando sobre los mismos elementos.
+const wheelPanel = document.getElementById('wheelPanel');
+const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+const fullscreenClose = document.getElementById('fullscreenClose');
+const wheelPanelHome = wheelPanel.parentNode;
+
+function enterFullscreen() {
+    fullscreenOverlay.appendChild(wheelPanel);
+    fullscreenOverlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+    // El canvas dibuja a su resolución intrínseca (canvas.width/height), no solo
+    // al tamaño CSS — si no la redibujamos más grande, se ve borrosa al estirarse.
+    const size = Math.round(document.getElementById('wheelWrap').getBoundingClientRect().width);
+    canvas.width = size;
+    canvas.height = size;
+    drawWheel(getValores());
+}
+
+function exitFullscreen() {
+    fullscreenOverlay.classList.remove('show');
+    document.body.style.overflow = '';
+    wheelPanelHome.appendChild(wheelPanel);
+
+    canvas.width = 340;
+    canvas.height = 340;
+    drawWheel(getValores());
+}
+
+fullscreenClose.addEventListener('click', exitFullscreen);
+
 function spin() {
     if (spinning) return;
     const valores = getValores();
     if (valores.length < 2) return;
+
+    enterFullscreen();
 
     spinning = true;
     spinBtn.disabled = true;
