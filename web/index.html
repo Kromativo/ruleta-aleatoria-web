@@ -392,7 +392,8 @@
         border-radius: 50%;
         display: block;
         box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-        transition: transform 4.5s cubic-bezier(0.12, 0.72, 0.14, 1);
+        /* Duración fijada dinámicamente por JS en cada giro (ver spin()), para que
+           la velocidad se sienta igual sin importar cuántas vueltas le toquen al azar. */
     }
 
     .hub {
@@ -821,6 +822,19 @@ function drawWheel(valores) {
         ctx.fillText(label, radius - 14, 0);
         ctx.restore();
     });
+
+    // Puntos en cada división — marcan visualmente los "postes" contra los que
+    // golpea el puntero al pasar, igual que en una ruleta física real.
+    const dotRadius = Math.max(2, size * 0.012);
+    for (let i = 0; i < n; i++) {
+        const boundaryAngle = i * anglePer - Math.PI / 2;
+        const dotX = center + Math.cos(boundaryAngle) * radius;
+        const dotY = center + Math.sin(boundaryAngle) * radius;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, dotRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+    }
 }
 
 function renderWheelOrEmpty() {
@@ -937,16 +951,20 @@ function spin() {
     const totalDelta = extraSpins * 360 + neededOffset;
     const startRotation = currentRotation;
     const endRotation = startRotation + totalDelta;
-    const duration = 4500;
 
-    // La rotación real la sigue manejando la transición CSS de #wheel (GPU, fluida,
-    // y no se congela si la pestaña pierde el foco — a diferencia de animar esto a
-    // mano cuadro a cuadro con requestAnimationFrame, que el navegador puede pausar
-    // por completo en segundo plano). Lo único que calculamos aquí es EN QUÉ MOMENTO
-    // (t de 0 a `duration`) la rueda va a cruzar cada división entre segmentos, usando
-    // la misma curva de desaceleración que la transición CSS, para programar con
-    // setTimeout el "golpe" del puntero exactamente en cada cruce — como el flapper
-    // de una ruleta física rebotando contra cada separador.
+    // La duración escala con la distancia total a girar (en vez de quedar fija en
+    // 4.5s siempre) para que la VELOCIDAD se sienta igual entre giros — antes, un
+    // giro con muchas vueltas de más (aleatorias, 5-8) se sentía más rápido que uno
+    // con pocas, porque ambos se comprimían en el mismo tiempo fijo.
+    const MS_PER_DEGREE = 4500 / 3200; // referencia: ~4.5s para ~8.9 vueltas completas
+    const duration = Math.round(totalDelta * MS_PER_DEGREE);
+
+    // La rotación real la maneja la transición CSS de #wheel (GPU, fluida, y no se
+    // congela si la pestaña pierde el foco). La duración se fija en línea porque es
+    // distinta en cada giro. La animación del puntero (buildPointerTicksAnimation)
+    // usa exactamente la misma duración y curva de desaceleración para que cada
+    // "golpe" caiga justo cuando la rueda cruza esa división — ver esa función.
+    canvas.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.72, 0.14, 1)`;
     buildPointerTicksAnimation(startRotation, totalDelta, anglePer, duration);
 
     canvas.style.transform = `rotate(${endRotation}deg)`;
