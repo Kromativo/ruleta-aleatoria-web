@@ -371,8 +371,9 @@
 
     /* Puntero tipo "flapper" de ruleta física: el punto blanco es el pivote fijo
        (arriba, fuera de la rueda) y la punta roza el borde — al girar, cada vez
-       que pasa una división entre segmentos, se dispara un pequeño golpe/rebote
-       alrededor de ese pivote (ver @keyframes pointerTick y triggerPointerTick()). */
+       que pasa una división entre segmentos se dispara un golpe/rebote alrededor
+       de ese pivote. La animación (@keyframes pointerTicks) se genera dinámicamente
+       en JS para cada giro — ver buildPointerTicksAnimation() y #pointerTicksStyle. */
     .pointer {
         position: absolute;
         top: -4px;
@@ -383,17 +384,6 @@
         transform-origin: 50% 35%;
         z-index: 5;
         filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));
-    }
-
-    .pointer.tick {
-        animation: pointerTick 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
-
-    @keyframes pointerTick {
-        0% { transform: translateX(-50%) rotate(0deg); }
-        25% { transform: translateX(-50%) rotate(-32deg); }
-        55% { transform: translateX(-50%) rotate(6deg); }
-        100% { transform: translateX(-50%) rotate(0deg); }
     }
 
     #wheel {
@@ -637,6 +627,7 @@
         color: var(--text-secondary);
     }
 </style>
+<style id="pointerTicksStyle"></style>
 </head>
 <body>
 
@@ -956,7 +947,7 @@ function spin() {
     // la misma curva de desaceleración que la transición CSS, para programar con
     // setTimeout el "golpe" del puntero exactamente en cada cruce — como el flapper
     // de una ruleta física rebotando contra cada separador.
-    schedulePointerTicks(startRotation, totalDelta, anglePer, duration);
+    buildPointerTicksAnimation(startRotation, totalDelta, anglePer, duration);
 
     canvas.style.transform = `rotate(${endRotation}deg)`;
     currentRotation = endRotation % 360;
@@ -1008,34 +999,49 @@ function launchConfetti() {
 }
 
 // Aproxima la curva de desaceleración de la transición CSS (cubic-bezier fuerte)
-// con una función de easing potencial fácil de invertir, para poder calcular en
-// qué instante (0 a duration) ocurre cada cruce de división sin depender de leer
-// el ángulo real cuadro a cuadro.
-function easeOutQuart(t) {
-    return 1 - Math.pow(1 - t, 4);
-}
-
+// con una función de easing potencial fácil de invertir, para calcular en qué
+// punto (0-100%) de la animación ocurre cada cruce de división entre segmentos.
 function easeOutQuartInverse(eased) {
     return 1 - Math.pow(1 - eased, 0.25);
 }
 
-function schedulePointerTicks(startRotation, totalDelta, anglePer, duration) {
+// Genera una animación CSS (@keyframes) con un "golpe" del puntero en cada punto
+// donde la rueda cruza una división entre segmentos, y la aplica directamente
+// sobre el elemento. Usar CSS en vez de N llamadas a setTimeout es importante:
+// los timers de JS se agrupan/retrasan cuando la pestaña no tiene el foco (los
+// navegadores los limitan a ~1 por segundo), lo que aplastaba decenas de golpes
+// en un solo instante. Una animación CSS la controla el mismo motor que la
+// rotación de la rueda, así que se mantiene sincronizada pase lo que pase.
+function buildPointerTicksAnimation(startRotation, totalDelta, anglePer, duration) {
     const endRotation = startRotation + totalDelta;
     const firstBoundary = Math.ceil((startRotation + 0.001) / anglePer);
     const lastBoundary = Math.floor((endRotation - 0.001) / anglePer);
 
+    const base = 'transform: translateX(-50%) rotate(0deg);';
+    const hit = 'transform: translateX(-50%) rotate(-28deg);';
+    const bounceWidth = 0.12; // % del total de la animación que dura cada golpe
+
+    let frames = [`0% { ${base} }`];
     for (let k = firstBoundary; k <= lastBoundary; k++) {
         const boundaryAngle = k * anglePer;
         const easedFraction = (boundaryAngle - startRotation) / totalDelta;
         const t = easeOutQuartInverse(easedFraction);
-        setTimeout(triggerPointerTick, t * duration);
+        const pct = t * 100;
+        const p0 = Math.max(0, pct - bounceWidth).toFixed(3);
+        const p1 = pct.toFixed(3);
+        const p2 = Math.min(100, pct + bounceWidth * 1.8).toFixed(3);
+        frames.push(`${p0}% { ${base} }`, `${p1}% { ${hit} }`, `${p2}% { ${base} }`);
     }
-}
+    frames.push('100% { ' + base + ' }');
 
-function triggerPointerTick() {
-    pointerEl.classList.remove('tick');
-    void pointerEl.offsetWidth; // fuerza el reflow para poder reiniciar la animación
-    pointerEl.classList.add('tick');
+    const styleTag = document.getElementById('pointerTicksStyle');
+    styleTag.textContent = `@keyframes pointerTicks {\n  ${frames.join('\n  ')}\n}`;
+
+    // Reiniciar la animación por si el usuario giró de nuevo antes de que
+    // terminara la anterior (quitar, forzar reflow, volver a poner).
+    pointerEl.style.animation = 'none';
+    void pointerEl.offsetWidth;
+    pointerEl.style.animation = `pointerTicks ${duration}ms linear 1`;
 }
 
 textarea.addEventListener('input', renderWheelOrEmpty);
