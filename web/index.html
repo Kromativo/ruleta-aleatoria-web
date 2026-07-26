@@ -901,6 +901,14 @@ function exitFullscreen() {
     wheelPanelHome.appendChild(wheelPanel);
     confettiLayer.innerHTML = '';
 
+    // Si se cierra mientras la rueda todavía estaba girando, la animación CSS
+    // seguía corriendo sola de fondo aunque el canvas ya se hubiera achicado a
+    // la miniatura — por eso se veía "girando solo" ahí. Hay que detenerla y
+    // fijar la rotación en su valor final (currentRotation) explícitamente.
+    canvas.style.animation = 'none';
+    canvas.style.transform = `rotate(${currentRotation}deg)`;
+    pointerEl.style.animation = 'none';
+
     canvas.width = 340;
     canvas.height = 340;
     drawWheel(getValores());
