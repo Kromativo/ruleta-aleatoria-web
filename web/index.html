@@ -9,39 +9,29 @@
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    /* Única paleta del proyecto (multicolor: Powdered Lime / Night Skies / Violeta /
+       Blue Raspberry / Sunny Skies). Modo oscuro por defecto — el claro es la
+       excepción explícita, no depende de la preferencia del sistema. */
     :root {
-        --accent: #FA147A;
-        --accent-light: #ff4f9a;
-        --accent-text: #FFFFFF;
+        --accent: #E8A0FF;
+        --accent-light: #f0c2ff;
+        --accent-text: #000181;
         --font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-        /* Dark (default) */
-        --bg-primary: #0C0006;
-        --bg-elevated: #17090f;
-        --bg-elevated-2: #200e15;
-        --text-primary: #FFFFFF;
-        --text-secondary: rgba(255,255,255,0.65);
-        --text-tertiary: rgba(255,255,255,0.4);
-        --border: rgba(255,255,255,0.1);
-        --border-hover: rgba(250,20,122,0.5);
+        /* Fondo = Night Skies (el más oscuro de la paleta) oscurecido aún más hacia
+           negro, para que el bg se sienta realmente "dark", no un azul medio. Las
+           superficies elevadas se acercan progresivamente al tono real del color. */
+        --bg-primary: color-mix(in srgb, #000181 55%, black);
+        --bg-elevated: color-mix(in srgb, #000181 80%, black);
+        --bg-elevated-2: #000181;
+        --text-primary: #D0FFA4;
+        --text-secondary: rgba(208,255,164,0.7);
+        --text-tertiary: rgba(208,255,164,0.45);
+        --border: rgba(208,255,164,0.18);
+        --border-hover: rgba(232,160,255,0.5);
     }
 
     :root[data-theme="light"] {
-        --bg-primary: #fdf6ff;
-        --bg-elevated: #FFFFFF;
-        --bg-elevated-2: #F5F5F5;
-        --text-primary: #0C0006;
-        --text-secondary: rgba(12,0,6,0.65);
-        --text-tertiary: rgba(12,0,6,0.4);
-        --border: rgba(12,0,6,0.1);
-        --border-hover: rgba(250,20,122,0.4);
-    }
-
-    /* Paleta alterna (solo de este proyecto) — cuando está activa, redefine
-       las mismas variables de tema para que TODA la página adopte sus colores,
-       no solo la ruleta. Los textos siguen el mismo patrón de la referencia:
-       navy sobre fondos claros, lima sobre fondos oscuros/saturados. */
-    :root[data-palette="vibrant"] {
         --accent: #006EE9;
         --accent-light: #3f9bff;
         --accent-text: #FFFFFF;
@@ -53,36 +43,6 @@
         --text-tertiary: rgba(0,1,129,0.42);
         --border: rgba(0,1,129,0.15);
         --border-hover: rgba(0,110,233,0.4);
-    }
-
-    :root[data-palette="vibrant"][data-theme="dark"] {
-        --accent: #E8A0FF;
-        --accent-light: #f0c2ff;
-        --accent-text: #000181;
-        /* Fondo = Night Skies (el más oscuro de la paleta) oscurecido aún más
-           hacia negro, para que el bg se sienta realmente "dark", no un azul medio.
-           Las superficies elevadas se acercan progresivamente al tono real del color. */
-        --bg-primary: color-mix(in srgb, #000181 55%, black);
-        --bg-elevated: color-mix(in srgb, #000181 80%, black);
-        --bg-elevated-2: #000181;
-        --text-primary: #D0FFA4;
-        --text-secondary: rgba(208,255,164,0.7);
-        --text-tertiary: rgba(208,255,164,0.45);
-        --border: rgba(208,255,164,0.18);
-        --border-hover: rgba(232,160,255,0.5);
-    }
-
-    @media (prefers-color-scheme: light) {
-        :root:not([data-theme="dark"]) {
-            --bg-primary: #fdf6ff;
-            --bg-elevated: #FFFFFF;
-            --bg-elevated-2: #F5F5F5;
-            --text-primary: #0C0006;
-            --text-secondary: rgba(12,0,6,0.65);
-            --text-tertiary: rgba(12,0,6,0.4);
-            --border: rgba(12,0,6,0.1);
-            --border-hover: rgba(250,20,122,0.4);
-        }
     }
 
     html, body {
@@ -111,55 +71,6 @@
         gap: 8px;
         z-index: 10;
         transform: translateZ(0);
-    }
-
-    .top-controls-left {
-        position: fixed;
-        top: max(20px, env(safe-area-inset-top));
-        left: 20px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        z-index: 10;
-        transform: translateZ(0);
-    }
-
-    .palette-switch {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        padding: 3px;
-        background: var(--bg-elevated);
-        border: 1px solid var(--border);
-        border-radius: 24px;
-    }
-
-    .palette-switch button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        background: transparent;
-        border: none;
-        border-radius: 50%;
-        cursor: pointer;
-        padding: 0;
-        transition: background 0.2s, transform 0.15s;
-    }
-
-    .palette-switch button .swatch {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        border: 1.5px solid rgba(255,255,255,0.5);
-        box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
-    }
-
-    .palette-switch button:hover { transform: scale(1.08); }
-
-    .palette-switch button.active {
-        background: var(--bg-elevated-2);
     }
 
     .theme-switch {
@@ -203,8 +114,7 @@
     }
 
     @media (max-width: 480px) {
-        .top-controls,
-        .top-controls-left {
+        .top-controls {
             position: absolute;
         }
     }
@@ -459,18 +369,31 @@
         height: 340px;
     }
 
+    /* Puntero tipo "flapper" de ruleta física: el punto blanco es el pivote fijo
+       (arriba, fuera de la rueda) y la punta roza el borde — al girar, cada vez
+       que pasa una división entre segmentos, se dispara un pequeño golpe/rebote
+       alrededor de ese pivote (ver @keyframes pointerTick y triggerPointerTick()). */
     .pointer {
         position: absolute;
-        top: -6px;
+        top: -4px;
         left: 50%;
+        width: 34px;
+        height: 26px;
         transform: translateX(-50%);
-        width: 0;
-        height: 0;
-        border-left: 16px solid transparent;
-        border-right: 16px solid transparent;
-        border-top: 26px solid #9AA0A6;
+        transform-origin: 50% 35%;
         z-index: 5;
-        filter: drop-shadow(0 0 0 1.5px #FFFFFF) drop-shadow(0 2px 3px rgba(0,0,0,0.35));
+        filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));
+    }
+
+    .pointer.tick {
+        animation: pointerTick 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes pointerTick {
+        0% { transform: translateX(-50%) rotate(0deg); }
+        25% { transform: translateX(-50%) rotate(-32deg); }
+        55% { transform: translateX(-50%) rotate(6deg); }
+        100% { transform: translateX(-50%) rotate(0deg); }
     }
 
     #wheel {
@@ -598,10 +521,9 @@
     }
 
     .fullscreen-overlay .pointer {
-        top: -10px;
-        border-left-width: 24px;
-        border-right-width: 24px;
-        border-top-width: 40px;
+        top: -8px;
+        width: 54px;
+        height: 42px;
     }
 
     .fullscreen-overlay .hub {
@@ -616,6 +538,36 @@
 
     .fullscreen-overlay .result-box .value {
         font-size: 30px;
+    }
+
+    /* ---------- Confeti de celebración ---------- */
+    .confetti-layer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 3;
+    }
+
+    .confetti-piece {
+        position: absolute;
+        top: -20px;
+        opacity: 0.95;
+        will-change: transform, opacity;
+        animation-name: confettiFall;
+        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+        animation-fill-mode: forwards;
+    }
+
+    @keyframes confettiFall {
+        0% {
+            transform: translate(0, 0) rotate(0deg);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(var(--drift), 105vh) rotate(var(--spin));
+            opacity: 0.4;
+        }
     }
 
     @media (max-width: 780px) {
@@ -688,17 +640,6 @@
 </head>
 <body>
 
-<div class="top-controls-left">
-    <div class="palette-switch" role="group" aria-label="Selector de paleta de colores">
-        <button id="palette-kromativo" type="button" aria-label="Paleta Kromativo">
-            <span class="swatch" style="background: conic-gradient(#FA147A 0deg 180deg, #0C0006 180deg 360deg);"></span>
-        </button>
-        <button id="palette-vibrant" type="button" aria-label="Paleta alterna">
-            <span class="swatch" style="background: conic-gradient(#D0FFA4 0deg 72deg, #000181 72deg 144deg, #E8A0FF 144deg 216deg, #006EE9 216deg 288deg, #83E7FF 288deg 360deg);"></span>
-        </button>
-    </div>
-</div>
-
 <div class="top-controls">
     <div class="theme-switch" role="group" aria-label="Selector de tema">
         <button id="theme-light" type="button" aria-label="Modo claro">
@@ -735,7 +676,10 @@
 
     <div class="wheel-panel" id="wheelPanel">
         <div class="wheel-wrap" id="wheelWrap">
-            <div class="pointer"></div>
+            <svg class="pointer" id="pointer" viewBox="0 0 44 34" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 33C13 25 4 18.5 4 12.5 4 6.1 12.06 1 22 1s18 5.1 18 11.5C40 18.5 31 25 22 33Z" fill="#9AA0A6" stroke="#FFFFFF" stroke-width="2.5"/>
+                <circle cx="22" cy="12" r="6" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+            </svg>
             <canvas id="wheel" width="340" height="340"></canvas>
             <div class="hub" id="hub" role="button" tabindex="0" aria-label="Girar de nuevo"></div>
         </div>
@@ -760,6 +704,7 @@
             <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
     </div>
+    <div class="confetti-layer" id="confettiLayer"></div>
 </div>
 
 <footer class="site-footer">
@@ -778,25 +723,14 @@
 </footer>
 
 <script>
-const ACCENT = '#FA147A';
-
-// Paletas de segmentos de la ruleta — independientes del tema claro/oscuro,
-// el usuario elige cuál usar desde el selector de arriba a la izquierda.
-const PALETTES = {
-    kromativo: {
-        fills: ['#FA147A', '#0C0006', 'rgba(250,20,122,0.55)', 'rgba(12,0,6,0.75)'],
-        textColors: ['#FFFFFF', '#FFFFFF', '#0C0006', '#FFFFFF']
-    },
-    vibrant: {
-        fills: ['#D0FFA4', '#000181', '#E8A0FF', '#006EE9', '#83E7FF'],
-        textColors: ['#0C0006', '#FFFFFF', '#0C0006', '#FFFFFF', '#0C0006']
-    }
-};
-
-let currentPalette = PALETTES.kromativo;
+// Única paleta de segmentos de la ruleta (Powdered Lime / Night Skies / Violeta /
+// Blue Raspberry / Sunny Skies) — ya no es seleccionable, es la del proyecto.
+const WHEEL_FILLS = ['#D0FFA4', '#000181', '#E8A0FF', '#006EE9', '#83E7FF'];
+const WHEEL_TEXT_COLORS = ['#0C0006', '#FFFFFF', '#0C0006', '#FFFFFF', '#0C0006'];
 
 const textarea = document.getElementById('valores');
 const canvas = document.getElementById('wheel');
+const pointerEl = document.getElementById('pointer');
 const ctx = canvas.getContext('2d');
 const spinBtn = document.getElementById('spin');
 const resultBox = document.getElementById('resultBox');
@@ -864,7 +798,7 @@ function getValores() {
 function drawWheel(valores) {
     const size = canvas.width;
     const center = size / 2;
-    const radius = center - 4;
+    const radius = Math.max(1, center - 4);
     const n = valores.length;
     const anglePer = (2 * Math.PI) / n;
 
@@ -878,7 +812,7 @@ function drawWheel(valores) {
         ctx.moveTo(center, center);
         ctx.arc(center, center, radius, start, end);
         ctx.closePath();
-        ctx.fillStyle = currentPalette.fills[i % currentPalette.fills.length];
+        ctx.fillStyle = WHEEL_FILLS[i % WHEEL_FILLS.length];
         ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2;
@@ -890,7 +824,7 @@ function drawWheel(valores) {
         ctx.rotate(start + anglePer / 2);
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = currentPalette.textColors[i % currentPalette.textColors.length];
+        ctx.fillStyle = WHEEL_TEXT_COLORS[i % WHEEL_TEXT_COLORS.length];
         ctx.font = `600 ${n > 12 ? 11 : 14}px 'Work Sans', sans-serif`;
         const label = valor.length > 14 ? valor.slice(0, 13) + '…' : valor;
         ctx.fillText(label, radius - 14, 0);
@@ -939,10 +873,17 @@ function enterFullscreen() {
     fullscreenOverlay.appendChild(wheelPanel);
     fullscreenOverlay.classList.add('show');
     document.body.style.overflow = 'hidden';
+    void fullscreenOverlay.offsetWidth; // fuerza el reflow antes de medir el tamaño real
 
     // El canvas dibuja a su resolución intrínseca (canvas.width/height), no solo
     // al tamaño CSS — si no la redibujamos más grande, se ve borrosa al estirarse.
-    const size = Math.round(document.getElementById('wheelWrap').getBoundingClientRect().width);
+    // Si el navegador aún no terminó de acomodar el overlay, la medición puede dar
+    // 0 (rueda invisible) — en ese caso usamos un tamaño de respaldo razonable.
+    let size = Math.round(document.getElementById('wheelWrap').getBoundingClientRect().width);
+    if (!size || size < 10) {
+        const viewportBased = Math.round(Math.min(window.innerWidth || 0, window.innerHeight || 0) * 0.7);
+        size = viewportBased >= 10 ? viewportBased : 340;
+    }
     canvas.width = size;
     canvas.height = size;
     drawWheel(getValores());
@@ -952,6 +893,7 @@ function exitFullscreen() {
     fullscreenOverlay.classList.remove('show');
     document.body.style.overflow = '';
     wheelPanelHome.appendChild(wheelPanel);
+    confettiLayer.innerHTML = '';
 
     canvas.width = 340;
     canvas.height = 340;
@@ -1001,10 +943,23 @@ function spin() {
     // falta para llegar a 0 (arriba) — si no, cada giro nuevo hereda el error del
     // giro anterior y la rueda va quedando cada vez más desalineada con el resultado real.
     const neededOffset = (360 - ((winnerCenterAngle + currentRotation) % 360)) % 360;
-    const targetRotation = currentRotation + extraSpins * 360 + neededOffset;
+    const totalDelta = extraSpins * 360 + neededOffset;
+    const startRotation = currentRotation;
+    const endRotation = startRotation + totalDelta;
+    const duration = 4500;
 
-    canvas.style.transform = `rotate(${targetRotation}deg)`;
-    currentRotation = targetRotation % 360;
+    // La rotación real la sigue manejando la transición CSS de #wheel (GPU, fluida,
+    // y no se congela si la pestaña pierde el foco — a diferencia de animar esto a
+    // mano cuadro a cuadro con requestAnimationFrame, que el navegador puede pausar
+    // por completo en segundo plano). Lo único que calculamos aquí es EN QUÉ MOMENTO
+    // (t de 0 a `duration`) la rueda va a cruzar cada división entre segmentos, usando
+    // la misma curva de desaceleración que la transición CSS, para programar con
+    // setTimeout el "golpe" del puntero exactamente en cada cruce — como el flapper
+    // de una ruleta física rebotando contra cada separador.
+    schedulePointerTicks(startRotation, totalDelta, anglePer, duration);
+
+    canvas.style.transform = `rotate(${endRotation}deg)`;
+    currentRotation = endRotation % 360;
 
     setTimeout(() => {
         spinning = false;
@@ -1012,7 +967,75 @@ function spin() {
         resultValue.textContent = valores[winnerIndex];
         resultBox.classList.add('show');
         recordResult(valores[winnerIndex]);
-    }, 4600);
+        launchConfetti();
+    }, duration + 100);
+}
+
+// Confeti de celebración al revelar el resultado — construido desde cero (no se
+// reutiliza código de terceros), usando los colores de la paleta del proyecto,
+// así siempre combina con lo que se ve en pantalla.
+const confettiLayer = document.getElementById('confettiLayer');
+
+function launchConfetti() {
+    const colors = WHEEL_FILLS;
+    const pieceCount = 90;
+
+    for (let i = 0; i < pieceCount; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const isCircle = Math.random() < 0.4;
+        const size = 6 + Math.random() * 6;
+        const duration = 2600 + Math.random() * 1800;
+        const delay = Math.random() * 300;
+        const drift = (Math.random() - 0.5) * 300;
+        const spin = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 360);
+
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${isCircle ? size : size * 1.6}px`;
+        piece.style.background = color;
+        piece.style.borderRadius = isCircle ? '50%' : '2px';
+        piece.style.setProperty('--drift', `${drift}px`);
+        piece.style.setProperty('--spin', `${spin}deg`);
+        piece.style.animationDuration = `${duration}ms`;
+        piece.style.animationDelay = `${delay}ms`;
+
+        confettiLayer.appendChild(piece);
+        setTimeout(() => piece.remove(), duration + delay + 100);
+    }
+}
+
+// Aproxima la curva de desaceleración de la transición CSS (cubic-bezier fuerte)
+// con una función de easing potencial fácil de invertir, para poder calcular en
+// qué instante (0 a duration) ocurre cada cruce de división sin depender de leer
+// el ángulo real cuadro a cuadro.
+function easeOutQuart(t) {
+    return 1 - Math.pow(1 - t, 4);
+}
+
+function easeOutQuartInverse(eased) {
+    return 1 - Math.pow(1 - eased, 0.25);
+}
+
+function schedulePointerTicks(startRotation, totalDelta, anglePer, duration) {
+    const endRotation = startRotation + totalDelta;
+    const firstBoundary = Math.ceil((startRotation + 0.001) / anglePer);
+    const lastBoundary = Math.floor((endRotation - 0.001) / anglePer);
+
+    for (let k = firstBoundary; k <= lastBoundary; k++) {
+        const boundaryAngle = k * anglePer;
+        const easedFraction = (boundaryAngle - startRotation) / totalDelta;
+        const t = easeOutQuartInverse(easedFraction);
+        setTimeout(triggerPointerTick, t * duration);
+    }
+}
+
+function triggerPointerTick() {
+    pointerEl.classList.remove('tick');
+    void pointerEl.offsetWidth; // fuerza el reflow para poder reiniciar la animación
+    pointerEl.classList.add('tick');
 }
 
 textarea.addEventListener('input', renderWheelOrEmpty);
@@ -1020,15 +1043,14 @@ spinBtn.addEventListener('click', spin);
 
 renderWheelOrEmpty();
 
-// Theme switch — misma lógica que imagen-to-base64-web (persistencia en localStorage
-// + respeto de la preferencia del sistema si el usuario no ha elegido manualmente)
+// Theme switch — persistencia en localStorage. El default es SIEMPRE oscuro
+// (no se consulta la preferencia del sistema) salvo que el usuario ya haya
+// elegido explícitamente el modo claro en una visita anterior.
 const themeLightBtn = document.getElementById('theme-light');
 const themeDarkBtn = document.getElementById('theme-dark');
 
 function getActiveTheme() {
-    const saved = localStorage.getItem('theme');
-    if (saved) return saved;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return localStorage.getItem('theme') || 'dark';
 }
 
 function setTheme(theme) {
@@ -1042,30 +1064,6 @@ themeLightBtn.addEventListener('click', () => setTheme('light'));
 themeDarkBtn.addEventListener('click', () => setTheme('dark'));
 
 setTheme(getActiveTheme());
-
-// Selector de paleta de colores de la ruleta — Kromativo (rose/licorice) o la paleta alterna.
-// Solo cambia los colores de los segmentos; no afecta el tema claro/oscuro de la página.
-const paletteKromativoBtn = document.getElementById('palette-kromativo');
-const paletteVibrantBtn = document.getElementById('palette-vibrant');
-
-function setPalette(name) {
-    currentPalette = PALETTES[name];
-    // "vibrant" además interviene toda la página (fondo, botón, textos, bordes),
-    // no solo los segmentos de la ruleta — "kromativo" restaura el look original.
-    if (name === 'vibrant') {
-        document.documentElement.setAttribute('data-palette', 'vibrant');
-    } else {
-        document.documentElement.removeAttribute('data-palette');
-    }
-    paletteKromativoBtn.classList.toggle('active', name === 'kromativo');
-    paletteVibrantBtn.classList.toggle('active', name === 'vibrant');
-    renderWheelOrEmpty();
-}
-
-paletteKromativoBtn.addEventListener('click', () => setPalette('kromativo'));
-paletteVibrantBtn.addEventListener('click', () => setPalette('vibrant'));
-
-setPalette('kromativo');
 </script>
 
 </body>
