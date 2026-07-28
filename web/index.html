@@ -5,18 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ruleta Aleatoria — Kromativo</title>
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     /* Única paleta del proyecto — cálida, tipo cómic/pixel art (Rojo Kromativo /
        Oliva / Crema / Café oscuro / Casi negro). Solo modo oscuro: ya no hay
-       selector de tema ni variante clara. */
+       selector de tema ni variante clara.
+
+       Base tipográfica pixel art: VT323 (monoespaciada, legible en párrafos y
+       texto largo) para el cuerpo, y Press Start 2P (bloques 8-bit clásicos,
+       solo peso 400 — nunca uses font-weight 600/700 con ella, el navegador la
+       "engrosa" de forma sintética y se ve mal) para títulos, botones y
+       etiquetas cortas en mayúsculas. */
     :root {
         --accent: #BD262B;
         --accent-light: color-mix(in srgb, #BD262B 70%, white);
         --accent-text: #EBDBBA;
-        --font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-family: 'VT323', 'Courier New', monospace;
+        --font-display: 'Press Start 2P', 'Courier New', monospace;
 
         /* Fondo = el café casi negro de la paleta. Las superficies elevadas usan
            el café más claro, y el oliva queda para estados activos/selección. */
@@ -36,15 +43,22 @@
 
     body {
         font-family: var(--font-family);
+        font-size: 19px;
         background: var(--bg-primary);
         color: var(--text-primary);
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         align-items: center;
-        -webkit-font-smoothing: antialiased;
+        /* Fuentes pixel: nada de antialiasing suave, que se vean los bordes duros. */
+        -webkit-font-smoothing: none;
         transition: background 0.2s, color 0.2s;
         padding: 40px 20px 0;
+    }
+
+    ::selection {
+        background: var(--accent);
+        color: var(--accent-text);
     }
 
     .app {
@@ -59,27 +73,31 @@
 
     /* ---------- Panel izquierdo: input ---------- */
     .panel h1 {
-        font-size: 32px;
-        font-weight: 800;
-        margin-bottom: 8px;
-        letter-spacing: -0.5px;
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 400;
+        line-height: 1.6;
+        margin-bottom: 18px;
+        letter-spacing: 0;
     }
 
     .panel h1 span { color: var(--accent); }
 
     .panel .sub {
-        font-size: 14px;
+        font-size: 19px;
+        line-height: 1.4;
         color: var(--text-secondary);
         margin-bottom: 28px;
-        line-height: 1.5;
     }
 
     label {
         display: block;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.3px;
-        margin-bottom: 8px;
+        font-family: var(--font-display);
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 1.6;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
         color: var(--text-secondary);
     }
 
@@ -87,14 +105,15 @@
         width: 100%;
         min-height: 180px;
         resize: vertical;
-        border: 1.5px solid var(--border);
-        border-radius: 12px;
-        padding: 16px;
-        font-family: 'Courier New', monospace;
-        font-size: 14px;
-        line-height: 1.7;
+        border: 3px solid var(--border);
+        border-radius: 0;
+        padding: 14px 16px;
+        font-family: var(--font-family);
+        font-size: 20px;
+        line-height: 1.5;
         color: var(--text-primary);
         background: var(--bg-elevated);
+        box-shadow: inset 3px 3px 0 rgba(0,0,0,0.25);
         transition: border-color 0.2s ease, background 0.2s ease;
     }
 
@@ -108,30 +127,33 @@
     }
 
     .hint {
-        font-size: 12px;
+        font-size: 16px;
         color: var(--text-tertiary);
         margin-top: 8px;
     }
 
+    /* Botón principal con estilo "pixel button": esquinas rectas, contorno grueso
+       y una sombra sólida (sin blur) que se recorre al presionar — el clásico
+       botón 8-bit que se "hunde" al hacer click. */
     button#spin {
         margin-top: 20px;
         width: 100%;
         padding: 16px;
-        border: none;
-        border-radius: 12px;
+        border: 3px solid var(--text-primary);
+        border-radius: 0;
         background: var(--accent);
         color: var(--accent-text);
-        font-family: inherit;
-        font-size: 16px;
-        font-weight: 700;
-        letter-spacing: 0.3px;
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 400;
+        letter-spacing: 0.5px;
         cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, background 0.2s ease, color 0.2s ease;
-        box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
+        transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease, background 0.2s ease, color 0.2s ease;
+        box-shadow: 5px 5px 0 rgba(0,0,0,0.55);
     }
 
-    button#spin:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 42%, transparent); }
-    button#spin:active:not(:disabled) { transform: translateY(0); }
+    button#spin:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 rgba(0,0,0,0.55); }
+    button#spin:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: 0 0 0 rgba(0,0,0,0.55); }
     button#spin:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
     .result-box {
@@ -140,9 +162,12 @@
         max-width: 340px;
         min-height: 64px;
         padding: 16px 20px;
-        border-radius: 12px;
+        border-radius: 0;
         background: var(--bg-elevated);
-        border-left: 4px solid var(--accent);
+        border: 3px solid var(--text-primary);
+        border-left-width: 8px;
+        border-left-color: var(--accent);
+        box-shadow: 5px 5px 0 rgba(0,0,0,0.45);
         display: none;
         align-items: center;
         justify-content: center;
@@ -168,16 +193,20 @@
     .result-box > div { width: 100%; }
 
     .result-box .label {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
+        font-family: var(--font-display);
+        font-size: 9px;
+        font-weight: 400;
+        line-height: 1.8;
+        letter-spacing: 1px;
         text-transform: uppercase;
         color: var(--text-tertiary);
     }
 
     .result-box .value {
-        font-size: 22px;
-        font-weight: 800;
+        font-family: var(--font-display);
+        font-size: 16px;
+        line-height: 1.7;
+        font-weight: 400;
         color: var(--text-primary);
         word-break: break-word;
     }
@@ -197,15 +226,17 @@
     }
 
     .history-header .label {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
+        font-family: var(--font-display);
+        font-size: 9px;
+        font-weight: 400;
+        line-height: 1.8;
+        letter-spacing: 1px;
         text-transform: uppercase;
         color: var(--text-tertiary);
     }
 
     .history-header .count {
-        font-size: 12px;
+        font-size: 17px;
         color: var(--text-secondary);
     }
 
@@ -213,9 +244,9 @@
         border: none;
         background: none;
         color: var(--accent);
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 600;
+        font-family: var(--font-family);
+        font-size: 17px;
+        font-weight: 400;
         cursor: pointer;
         padding: 0;
     }
@@ -225,7 +256,7 @@
     .tally {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 8px;
         margin-bottom: 16px;
     }
 
@@ -233,7 +264,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 13px;
+        font-size: 17px;
     }
 
     .tally-row .tally-label {
@@ -242,14 +273,14 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font-weight: 600;
         color: var(--text-primary);
     }
 
     .tally-row .tally-bar-wrap {
         flex: 1;
-        height: 8px;
-        border-radius: 4px;
+        height: 10px;
+        border-radius: 0;
+        border: 1.5px solid var(--border);
         background: var(--bg-elevated-2);
         overflow: hidden;
     }
@@ -257,16 +288,15 @@
     .tally-row .tally-bar {
         height: 100%;
         background: var(--accent);
-        border-radius: 4px;
+        border-radius: 0;
         transition: width 0.3s ease;
     }
 
     .tally-row .tally-num {
         min-width: 20px;
         text-align: right;
-        font-size: 12px;
+        font-size: 16px;
         color: var(--text-secondary);
-        font-weight: 600;
     }
 
     .log {
@@ -278,14 +308,14 @@
     }
 
     .log-empty {
-        font-size: 12px;
+        font-size: 16px;
         color: var(--text-tertiary);
     }
 
     .log-item {
-        font-size: 12px;
+        font-size: 16px;
         color: var(--text-secondary);
-        font-family: 'Courier New', monospace;
+        font-family: var(--font-family);
         display: flex;
         gap: 8px;
     }
@@ -297,7 +327,6 @@
 
     .log-item .log-value {
         color: var(--text-primary);
-        font-weight: 600;
     }
 
     /* ---------- Panel derecho: ruleta ---------- */
@@ -427,14 +456,14 @@
         justify-content: center;
         text-align: center;
         padding: 40px;
-        font-size: 13px;
+        font-size: 18px;
         color: var(--text-tertiary);
     }
 
     .app-footer-note {
         grid-column: 1 / -1;
         text-align: center;
-        font-size: 11px;
+        font-size: 15px;
         color: var(--text-tertiary);
         margin-top: 12px;
     }
@@ -474,25 +503,24 @@
         justify-content: center;
         height: 40px;
         background: var(--bg-elevated);
-        border: 1px solid var(--border);
+        border: 2px solid var(--border);
         cursor: pointer;
         color: var(--text-secondary);
         transition: background 0.2s, color 0.2s;
-        font-family: inherit;
+        font-family: var(--font-family);
     }
 
     .fullscreen-respin {
         width: auto;
         padding: 0 16px;
         gap: 8px;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 600;
+        border-radius: 0;
+        font-size: 17px;
     }
 
     .fullscreen-close {
         width: 40px;
-        border-radius: 50%;
+        border-radius: 0;
     }
 
     .fullscreen-respin:hover,
@@ -506,6 +534,7 @@
         width: 18px;
         height: 18px;
         stroke: currentColor;
+        stroke-width: 2.5;
         fill: none;
         flex-shrink: 0;
     }
@@ -535,7 +564,7 @@
     }
 
     .fullscreen-overlay .result-box .value {
-        font-size: 30px;
+        font-size: 22px;
     }
 
     /* ---------- Confeti de celebración ---------- */
@@ -618,13 +647,14 @@
         width: 18px;
         height: 18px;
         stroke: currentColor;
+        stroke-width: 2.5;
         fill: none;
     }
 
     .site-footer-note {
-        font-size: 0.78em;
+        font-size: 15px;
         color: var(--text-tertiary);
-        line-height: 1.6;
+        line-height: 1.5;
         max-width: 480px;
     }
 
@@ -994,15 +1024,17 @@ function drawWheel(valores, opts = {}) {
         const midRadius = segRadius * 0.62;
         const availableHeight = Math.max(8, anglePer * midRadius * 0.82);
 
-        const maxFontSize = n > 12 ? 15 : 20;
-        const minFontSize = 7;
+        // VT323 tiene trazos más finos que Work Sans al mismo tamaño en px, así
+        // que el máximo/mínimo suben un poco para que siga siendo legible.
+        const maxFontSize = n > 12 ? 17 : 24;
+        const minFontSize = 9;
         let fontSize = Math.min(maxFontSize, availableHeight);
         let label = valor;
 
-        ctx.font = `600 ${fontSize}px 'Work Sans', sans-serif`;
+        ctx.font = `600 ${fontSize}px 'VT323', 'Courier New', monospace`;
         while (fontSize > minFontSize && ctx.measureText(label).width > availableWidth) {
             fontSize -= 0.5;
-            ctx.font = `600 ${fontSize}px 'Work Sans', sans-serif`;
+            ctx.font = `600 ${fontSize}px 'VT323', 'Courier New', monospace`;
         }
 
         if (ctx.measureText(label).width > availableWidth) {
@@ -1014,7 +1046,7 @@ function drawWheel(valores, opts = {}) {
 
         if (isWinner) {
             fontSize *= pulseScale;
-            ctx.font = `700 ${fontSize}px 'Work Sans', sans-serif`;
+            ctx.font = `700 ${fontSize}px 'VT323', 'Courier New', monospace`;
         }
 
         const textRadius = innerPad + availableWidth / 2;
@@ -1404,6 +1436,16 @@ textarea.addEventListener('input', renderWheelOrEmpty);
 spinBtn.addEventListener('click', spin);
 
 renderWheelOrEmpty();
+
+// Las etiquetas de los segmentos se dibujan en canvas con la fuente pixel VT323
+// (ver drawWheel) — si el navegador todavía no había terminado de descargarla en
+// el primer render, el texto quedaba dibujado con la fuente de respaldo (monospace
+// del sistema) y no se corrige solo, porque el canvas no se re-pinta como el HTML
+// cuando una fuente web termina de cargar. Este hook redibuja una vez que sí está
+// lista, así el resultado final siempre usa la tipografía correcta.
+if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(renderWheelOrEmpty);
+}
 </script>
 
 </body>
