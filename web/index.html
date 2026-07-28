@@ -310,31 +310,29 @@
         height: 340px;
     }
 
-    /* Fila que agrupa la rueda con la nube de personajes — en pantallas angostas
-       se apilan (la nube pasa a quedar arriba de la rueda) en vez de recortarse. */
-    .wheel-stage {
-        display: flex;
-        flex-direction: row-reverse;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-        flex-wrap: wrap;
-    }
-
-    /* Nube/bocadillo de celebración con la pareja pixel art — forma orgánica de
-       nube (radios asimétricos) en vez de un rectángulo con cola, para que se
-       sienta más "cómic" y menos "tooltip". Oculta por defecto: solo aparece un
-       instante cuando cae el resultado (ver showRandomCharacter() en el JS). */
+    /* Nube/bocadillo de celebración con la pareja pixel art — flota como overlay
+       sobre la esquina superior derecha de la rueda (no empuja el layout ni
+       reemplaza ningún elemento), en vez de ocupar espacio propio en el flujo.
+       Tamaño en % del wheel-wrap (su contenedor con position:relative) para que
+       escale igual en la miniatura y en pantalla completa sin reglas aparte.
+       Oculta por defecto: solo aparece un instante cuando cae el resultado
+       (ver showRandomCharacter() en el JS). */
     .character-bubble {
         display: none;
-        width: 150px;
+        position: absolute;
+        top: -10%;
+        right: -12%;
+        width: 34%;
         aspect-ratio: 5 / 4;
-        padding: 10px;
+        padding: 6%;
         background: var(--text-primary);
         border: 3px solid var(--accent);
         border-radius: 44% 56% 52% 48% / 52% 44% 56% 48%;
         box-shadow: 0 10px 24px rgba(0,0,0,0.3);
         opacity: 0;
+        overflow: hidden;
+        z-index: 6;
+        pointer-events: none;
     }
 
     .character-bubble.show {
@@ -345,7 +343,7 @@
     .character-bubble img {
         width: 100%;
         height: 100%;
-        object-fit: contain;
+        object-fit: cover;
         image-rendering: pixelated;
         display: block;
     }
@@ -354,10 +352,6 @@
         0% { transform: scale(0.4) translateY(14px); opacity: 0; }
         60% { transform: scale(1.08) translateY(-2px); opacity: 1; }
         100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    .fullscreen-overlay .character-bubble {
-        width: 190px;
     }
 
     /* Puntero tipo "flapper" de ruleta física: el punto blanco es el pivote fijo
@@ -555,8 +549,6 @@
     @media (max-width: 780px) {
         .app { grid-template-columns: 1fr; gap: 36px; }
         .wheel-panel { order: -1; }
-        .wheel-stage { flex-direction: column; }
-        .character-bubble { width: 130px; }
     }
 
 
@@ -642,18 +634,17 @@
     </div>
 
     <div class="wheel-panel" id="wheelPanel">
-        <div class="wheel-stage" id="wheelStage">
-            <div class="wheel-wrap" id="wheelWrap">
-                <svg class="pointer" id="pointer" viewBox="0 0 40 54" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M20 52C11 40 4 30 4 20 4 9.5 11 2 20 2s16 7.5 16 18c0 10-7 20-16 32Z" fill="#9AA0A6" stroke="#FFFFFF" stroke-width="2.5"/>
-                    <circle cx="20" cy="19" r="7" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
-                </svg>
-                <canvas id="wheel" width="340" height="340"></canvas>
-                <div class="hub" id="hub" role="button" tabindex="0" aria-label="Girar de nuevo"></div>
-            </div>
+        <div class="wheel-wrap" id="wheelWrap">
+            <svg class="pointer" id="pointer" viewBox="0 0 40 54" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 52C11 40 4 30 4 20 4 9.5 11 2 20 2s16 7.5 16 18c0 10-7 20-16 32Z" fill="#9AA0A6" stroke="#FFFFFF" stroke-width="2.5"/>
+                <circle cx="20" cy="19" r="7" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+            </svg>
+            <canvas id="wheel" width="340" height="340"></canvas>
+            <div class="hub" id="hub" role="button" tabindex="0" aria-label="Girar de nuevo"></div>
 
-            <!-- Nube/bocadillo de celebración — aparece con una imagen pixel art al azar
-                 cuando cae el resultado (ver showRandomCharacter() en el JS). -->
+            <!-- Nube/bocadillo de celebración — flota sobre la esquina superior derecha
+                 de la rueda y aparece con una imagen pixel art al azar cuando cae el
+                 resultado (ver showRandomCharacter() en el JS). -->
             <div class="character-bubble" id="characterBubble">
                 <img id="characterImg" src="" alt="" />
             </div>
