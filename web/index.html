@@ -101,7 +101,10 @@
     textarea:focus {
         outline: none;
         border-color: var(--accent);
-        background: var(--bg-elevated-2);
+        /* Antes usaba --bg-elevated-2 (el oliva), que aquí se sentía como un
+           color ajeno metido de golpe. Un crema translúcido sobre el café del
+           textarea da la señal de foco sin sumar un tono nuevo a la paleta. */
+        background: color-mix(in srgb, var(--text-primary) 14%, var(--bg-elevated));
     }
 
     .hint {
@@ -846,6 +849,8 @@ const characterImg = document.getElementById('characterImg');
 // en la carpeta personajes/ (junto a este index.html) y sumar su nombre aquí.
 const CHARACTER_IMAGES = [
     'personajes/Foto1.png',
+    'personajes/Foto2.png',
+    'personajes/Foto3.png',
 ];
 
 function showRandomCharacter() {
