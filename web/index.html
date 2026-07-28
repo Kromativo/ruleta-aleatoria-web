@@ -346,24 +346,25 @@
         filter: drop-shadow(0 8px 14px rgba(0,0,0,0.35));
     }
 
-    .character-bubble svg path {
+    /* La imagen vive DENTRO del SVG (como <image>, recortada con un <clipPath>
+       en las mismas coordenadas del viewBox) en vez de ser un <img> de HTML
+       aparte con su propio clip-path en %. Antes los dos sistemas de coordenadas
+       no coincidían exactamente y dejaban un anillo del color de fondo entre la
+       imagen y el contorno — con todo en el mismo <svg> quedan perfectamente
+       alineados sin ese hueco. */
+    .character-bubble svg image {
+        image-rendering: pixelated;
+    }
+
+    .character-bubble svg .bubble-fill {
         fill: var(--text-primary);
+    }
+
+    .character-bubble svg .bubble-border {
+        fill: none;
         stroke: var(--accent);
         stroke-width: 6;
         stroke-linejoin: round;
-        paint-order: stroke fill;
-    }
-
-    .character-bubble img {
-        position: absolute;
-        top: 5%;
-        left: 10%;
-        width: 80%;
-        height: 76%;
-        object-fit: cover;
-        image-rendering: pixelated;
-        clip-path: ellipse(48% 46% at 50% 50%);
-        display: block;
     }
 
     @keyframes bubblePop {
@@ -665,9 +666,15 @@
                  resultado (ver showRandomCharacter() en el JS). -->
             <div class="character-bubble" id="characterBubble">
                 <svg viewBox="0 0 200 178" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M100,10 C150,10 190,42 190,82 C190,120 150,152 100,152 C88,152 76,150 66,146 L18,178 L28,116 C14,104 10,94 10,82 C10,42 50,10 100,10 Z" />
+                    <defs>
+                        <clipPath id="bubbleImgClip" clipPathUnits="userSpaceOnUse">
+                            <ellipse cx="100" cy="81" rx="87" ry="68" />
+                        </clipPath>
+                    </defs>
+                    <path class="bubble-fill" d="M100,10 C150,10 190,42 190,82 C190,120 150,152 100,152 C88,152 76,150 66,146 L18,178 L28,116 C14,104 10,94 10,82 C10,42 50,10 100,10 Z" />
+                    <image id="characterImg" href="" x="13" y="13" width="174" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#bubbleImgClip)" />
+                    <path class="bubble-border" d="M100,10 C150,10 190,42 190,82 C190,120 150,152 100,152 C88,152 76,150 66,146 L18,178 L28,116 C14,104 10,94 10,82 C10,42 50,10 100,10 Z" />
                 </svg>
-                <img id="characterImg" src="" alt="" />
             </div>
         </div>
 
@@ -835,6 +842,8 @@ function showRandomCharacter() {
     if (CHARACTER_IMAGES.length === 0) return;
     const src = CHARACTER_IMAGES[Math.floor(Math.random() * CHARACTER_IMAGES.length)];
     characterBubble.classList.remove('show');
+    // characterImg es un <image> de SVG, no un <img> de HTML — se carga con
+    // href (no src), pero onload/onerror funcionan igual.
     characterImg.onerror = () => {
         // Si el archivo listado en CHARACTER_IMAGES todavía no existe, no se
         // muestra una nube con ícono de imagen rota — simplemente no aparece.
@@ -844,7 +853,7 @@ function showRandomCharacter() {
         void characterBubble.offsetWidth; // reflow, para poder reiniciar la animación en giros seguidos
         characterBubble.classList.add('show');
     };
-    characterImg.src = src;
+    characterImg.setAttribute('href', src);
 }
 
 function hideCharacterBubble() {
