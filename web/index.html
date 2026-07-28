@@ -570,6 +570,16 @@
         .wheel-panel { order: -1; }
     }
 
+    /* En escritorio la nube se baja al costado derecho, a la altura del centro
+       de la rueda (rozándola apenas con la colita) en vez de la esquina
+       superior — en pantallas angostas se queda arriba (más espacio libre ahí). */
+    @media (min-width: 781px) {
+        .character-bubble {
+            top: 38%;
+            right: -32%;
+        }
+    }
+
 
     /* ---------- Firma / footer del sitio ---------- */
     .site-footer {
